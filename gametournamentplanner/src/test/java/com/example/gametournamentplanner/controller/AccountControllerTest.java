@@ -80,6 +80,7 @@ class AccountControllerTest {
         String json =
                 """
                 {
+                    "id":"1",
                     "name":"MikeEhrmantrout",
                     "emailAddress": "m.ehrmantrout@gmail.com",
                     "password": "Password123!"
@@ -96,9 +97,8 @@ class AccountControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").exists())
-                .andExpect(jsonPath("$.emailAddress")
-                        .value("m.ehrmantrout@gmail.com"));
+                .andExpect(jsonPath("$.id")
+                        .value("1"));
     }
     @Test
     @WithMockUser

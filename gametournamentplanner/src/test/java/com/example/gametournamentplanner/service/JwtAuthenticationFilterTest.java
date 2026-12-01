@@ -103,8 +103,8 @@ class JwtAuthenticationFilterTest {
         when(jwtService.isTokenValid("validToken"))
                 .thenReturn(true);
 
-        when(jwtService.extractEmail("validToken"))
-                .thenReturn("test@gmail.com");
+        when(jwtService.extractAccountId("validToken"))
+                .thenReturn(4L);
 
         filter.doFilterInternal(
                 request,

@@ -42,12 +42,12 @@ class JwtServiceTest {
                 jwtService.generateToken(
                         4L);
 
-        String email =
-                jwtService.extractEmail(token);
+        Long id =
+                jwtService.extractAccountId(token);
 
         assertEquals(
-                "test@gmail.com",
-                email);
+                4L,
+                id);
     }
 
     @Test
