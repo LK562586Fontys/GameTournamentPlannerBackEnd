@@ -58,11 +58,11 @@ public class JwtAuthenticationFilter
             try {
                 if (jwtService.isTokenValid(token)) {
 
-                    String email = jwtService.extractEmail(token);
+                    Long accountId = jwtService.extractAccountId(token);
 
                     UsernamePasswordAuthenticationToken auth =
                             new UsernamePasswordAuthenticationToken(
-                                    email,
+                                    accountId.toString(),
                                     null,
                                     Collections.emptyList()
                             );

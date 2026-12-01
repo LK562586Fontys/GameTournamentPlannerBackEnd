@@ -3,8 +3,13 @@ package com.example.gametournamentplanner.controller;
 import com.example.gametournamentplanner.dto.*;
 import com.example.gametournamentplanner.model.Account;
 import com.example.gametournamentplanner.service.AccountService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.*;
 import com.example.gametournamentplanner.service.JwtService;
+import java.time.Duration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 import java.util.Map;
@@ -58,22 +63,34 @@ public class AccountController {
         );
     }
     @PostMapping("/login")
-    public Map<String, Object> login(
-            @RequestBody LoginRequest request) {
+    public ResponseEntity<Map<String, Object>> login(
+            @RequestBody LoginRequest request,
+            HttpServletResponse response) {
 
         Account account = service.login(
                 request.emailAddress(),
                 request.password());
 
-        String token = jwtService.generateToken(
-                account.getEmailAddress());
+        String token = jwtService.generateToken(account.getId());
 
-        return Map.of(
-                "token", token,
+        ResponseCookie cookie = ResponseCookie
+                .from("access_token", token)
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ofHours(24))
+                .build();
+
+        response.addHeader(
+                HttpHeaders.SET_COOKIE,
+                cookie.toString());
+
+        return ResponseEntity.ok(Map.of(
                 "id", account.getId(),
                 "name", account.getName(),
                 "emailAddress", account.getEmailAddress()
-        );
+        ));
     }
     @PutMapping("/{id}/password")
     public Account updatePassword(

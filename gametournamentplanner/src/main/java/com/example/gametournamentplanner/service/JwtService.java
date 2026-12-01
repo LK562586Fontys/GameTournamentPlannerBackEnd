@@ -22,14 +22,13 @@ public class JwtService {
                 secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(String email) {
+    public String generateToken(Long accountId) {
 
         return Jwts.builder()
-                .subject(email)
+                .subject(String.valueOf(accountId))
                 .issuedAt(new Date())
                 .expiration(
-                        new Date(System.currentTimeMillis()
-                                + 86400000))
+                        new Date(System.currentTimeMillis() + 86400000))
                 .signWith(getSigningKey())
                 .compact();
     }
@@ -42,6 +41,18 @@ public class JwtService {
                 .parseSignedClaims(token)
                 .getPayload()
                 .getSubject();
+    }
+
+    public Long extractAccountId(String token) {
+
+        return Long.valueOf(
+                Jwts.parser()
+                        .verifyWith((SecretKey) getSigningKey())
+                        .build()
+                        .parseSignedClaims(token)
+                        .getPayload()
+                        .getSubject()
+        );
     }
 
     public boolean isTokenValid(String token) {
