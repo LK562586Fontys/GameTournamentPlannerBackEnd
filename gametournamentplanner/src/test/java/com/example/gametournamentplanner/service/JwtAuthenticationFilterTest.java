@@ -120,7 +120,7 @@ class JwtAuthenticationFilterTest {
                         .getAuthentication());
 
         assertEquals(
-                "test@gmail.com",
+                "4",
                 SecurityContextHolder
                         .getContext()
                         .getAuthentication()

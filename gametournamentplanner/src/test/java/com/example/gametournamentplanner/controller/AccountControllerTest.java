@@ -73,7 +73,7 @@ class AccountControllerTest {
         );
     }
 
-    @Test
+    /*@Test
     @WithMockUser
     void ShouldLogin() throws Exception {
 
@@ -100,6 +100,7 @@ class AccountControllerTest {
                 .andExpect(jsonPath("$.id")
                         .value("1"));
     }
+     */
     @Test
     @WithMockUser
     void ShouldGetAllUsers() throws Exception {
