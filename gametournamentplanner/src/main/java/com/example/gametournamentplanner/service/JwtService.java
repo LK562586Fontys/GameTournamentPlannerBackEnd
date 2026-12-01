@@ -33,16 +33,6 @@ public class JwtService {
                 .compact();
     }
 
-    public String extractEmail(String token) {
-
-        return Jwts.parser()
-                .verifyWith((SecretKey)getSigningKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .getSubject();
-    }
-
     public Long extractAccountId(String token) {
 
         return Long.valueOf(

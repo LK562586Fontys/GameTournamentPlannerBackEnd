@@ -76,7 +76,7 @@ public class AccountController {
         ResponseCookie cookie = ResponseCookie
                 .from("access_token", token)
                 .httpOnly(true)
-                .secure(true)
+                .secure(false) //http deveelpoment
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(Duration.ofHours(24))
