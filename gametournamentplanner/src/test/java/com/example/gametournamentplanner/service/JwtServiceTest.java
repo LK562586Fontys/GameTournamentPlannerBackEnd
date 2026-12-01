@@ -27,7 +27,7 @@ class JwtServiceTest {
 
         String token =
                 jwtService.generateToken(
-                        "test@gmail.com");
+                        4L);
 
         assertNotNull(token);
 
@@ -40,7 +40,7 @@ class JwtServiceTest {
 
         String token =
                 jwtService.generateToken(
-                        "test@gmail.com");
+                        4L);
 
         String email =
                 jwtService.extractEmail(token);
