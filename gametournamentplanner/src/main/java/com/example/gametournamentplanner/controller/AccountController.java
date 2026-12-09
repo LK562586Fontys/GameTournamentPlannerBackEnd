@@ -1,26 +1,25 @@
+
 package com.example.gametournamentplanner.controller;
 
 import com.example.gametournamentplanner.dto.*;
 import com.example.gametournamentplanner.model.Account;
 import com.example.gametournamentplanner.service.AccountService;
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.web.bind.annotation.*;
 import com.example.gametournamentplanner.service.JwtService;
-import java.time.Duration;
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/accounts")
-@CrossOrigin(origins = {
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "http://192.168.31.57:3000"
-})
 public class AccountController {
 
     private final AccountService service;
@@ -33,17 +32,16 @@ public class AccountController {
         this.jwtService = jwtService;
     }
 
+    // Get all accounts
     @GetMapping
     public List<AccountResponse> getAllAccounts() {
         return service.getAccounts()
                 .stream()
-                .map(a -> new AccountResponse(
-                        a.getId(),
-                        a.getName(),
-                        a.getEmailAddress()))
+                .map(this::toResponse)
                 .toList();
     }
 
+    // Register account
     @PostMapping
     public AccountResponse createAccount(
             @RequestBody CreateAccountRequest request) {
@@ -51,17 +49,14 @@ public class AccountController {
         Account account = new Account();
         account.setName(request.name());
         account.setEmailAddress(request.emailAddress());
-
         account.setPassword(request.password());
 
         Account saved = service.createAccount(account);
 
-        return new AccountResponse(
-                saved.getId(),
-                saved.getName(),
-                saved.getEmailAddress()
-        );
+        return toResponse(saved);
     }
+
+    // Login
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(
             @RequestBody LoginRequest request,
@@ -76,7 +71,7 @@ public class AccountController {
         ResponseCookie cookie = ResponseCookie
                 .from("access_token", token)
                 .httpOnly(true)
-                .secure(false) //http deveelpoment
+                .secure(false)
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(Duration.ofHours(24))
@@ -92,33 +87,74 @@ public class AccountController {
                 "emailAddress", account.getEmailAddress()
         ));
     }
-    @PutMapping("/me/password")
-    public Account updatePassword(
-            @PathVariable Long id,
-            @RequestBody UpdatePasswordRequest request)
-    {
-        return service.updatePassword(id, request);
-    }
-    @PutMapping("/me/email")
-    public Account updateEmail(
-            @PathVariable Long id,
-            @RequestBody UpdateEmailRequest request)
-    {
-        return service.updateEmail(id, request);
-    }
-    @PutMapping("/me/profile")
-    public Account updateProfile(
-            @PathVariable Long id,
-            @RequestBody UpdateProfileRequest request)
-    {
-        return service.updateProfile(id, request);
-    }
+
+    // Get currently authenticated account
     @GetMapping("/me")
-    public Account getSpecificAccount(@PathVariable Long id)
-    {
-        return service.getSpecificAccount(id)
+    public AccountResponse getMyAccount(
+            Authentication authentication) {
+
+        Long accountId = getAuthenticatedAccountId(authentication);
+
+        Account account = service.getSpecificAccount(accountId)
                 .orElseThrow(() ->
                         new RuntimeException("Account not found."));
+
+        return toResponse(account);
+    }
+
+    // Update password
+    @PutMapping("/me/password")
+    public AccountResponse updatePassword(
+            Authentication authentication,
+            @RequestBody UpdatePasswordRequest request) {
+
+        Long accountId = getAuthenticatedAccountId(authentication);
+
+        return toResponse(
+                service.updatePassword(accountId, request)
+        );
+    }
+
+    // Update email
+    @PutMapping("/me/email")
+    public AccountResponse updateEmail(
+            Authentication authentication,
+            @RequestBody UpdateEmailRequest request) {
+
+        Long accountId = getAuthenticatedAccountId(authentication);
+
+        return toResponse(
+                service.updateEmail(accountId, request)
+        );
+    }
+
+    // Update profile
+    @PutMapping("/me/profile")
+    public AccountResponse updateProfile(
+            Authentication authentication,
+            @RequestBody UpdateProfileRequest request) {
+
+        Long accountId = getAuthenticatedAccountId(authentication);
+
+        return toResponse(
+                service.updateProfile(accountId, request)
+        );
+    }
+
+    // Extract account ID from JWT authentication
+    private Long getAuthenticatedAccountId(
+            Authentication authentication) {
+
+        return Long.valueOf(authentication.getName());
+    }
+
+    // Convert Account entity into safe response DTO
+    private AccountResponse toResponse(Account account) {
+
+        return new AccountResponse(
+                account.getId(),
+                account.getName(),
+                account.getEmailAddress()
+        );
     }
 }
-
