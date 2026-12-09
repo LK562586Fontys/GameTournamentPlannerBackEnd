@@ -92,28 +92,28 @@ public class AccountController {
                 "emailAddress", account.getEmailAddress()
         ));
     }
-    @PutMapping("/{id}/password")
+    @PutMapping("/me/password")
     public Account updatePassword(
             @PathVariable Long id,
             @RequestBody UpdatePasswordRequest request)
     {
         return service.updatePassword(id, request);
     }
-    @PutMapping("/{id}/email")
+    @PutMapping("/me/email")
     public Account updateEmail(
             @PathVariable Long id,
             @RequestBody UpdateEmailRequest request)
     {
         return service.updateEmail(id, request);
     }
-    @PutMapping("/{id}/profile")
+    @PutMapping("/me/profile")
     public Account updateProfile(
             @PathVariable Long id,
             @RequestBody UpdateProfileRequest request)
     {
         return service.updateProfile(id, request);
     }
-    @GetMapping("/{id}")
+    @GetMapping("/me")
     public Account getSpecificAccount(@PathVariable Long id)
     {
         return service.getSpecificAccount(id)
